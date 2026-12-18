@@ -27,8 +27,8 @@ app.use(cors({
 // JSON Middleware
 app.use(express.json());
 
-// Static folder
-app.use("/uploads", express.static("uploads"));
+// // Static folder
+// app.use("/uploads", express.static("uploads"));
 
 // API Routes
 app.use("/api/auth", authRoutes);

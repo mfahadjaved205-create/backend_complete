@@ -1,16 +1,15 @@
 
 const multer = require("multer");
-const path = require("path");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
+const cloudinary = require("../config/cloudinary");
 
-// Storage Configuration
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
+// Cloudinary Storage Configuration
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: "ecommerce-products",
+    allowed_formats: ["jpg", "jpeg", "png"],
   },
-
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + path.extname(file.originalname));
-  }
 });
 
 // File Type Validation
@@ -18,7 +17,7 @@ const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png/;
 
   const extname = allowedTypes.test(
-    path.extname(file.originalname).toLowerCase()
+    require("path").extname(file.originalname).toLowerCase()
   );
 
   const mimetype = allowedTypes.test(file.mimetype);
@@ -29,9 +28,7 @@ const fileFilter = (req, file, cb) => {
     const error = new Error(
       "Only JPG, JPEG and PNG images are allowed!"
     );
-
     error.statusCode = 400;
-
     cb(error);
   }
 };
@@ -39,7 +36,7 @@ const fileFilter = (req, file, cb) => {
 // Multer Configuration
 const upload = multer({
   storage: storage,
-  fileFilter: fileFilter
+  fileFilter: fileFilter,
 });
 
 module.exports = upload;
